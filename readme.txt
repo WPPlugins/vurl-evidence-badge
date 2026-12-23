@@ -4,7 +4,7 @@ Tags: citations, sources, fact checking, evidence, transparency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,10 @@ The single option row it created is deleted. It leaves nothing behind.
 
 == Changelog ==
 
+= 1.0.2 =
+* Adds the Prism mark, a rounded badge and subtle keyboard and hover effects that respect reduced motion.
+* Improves readability and scrolling on small screens. No remote graphic or font is required.
+
 = 1.0.1 =
 * Bundles and enqueues the badge script locally using WordPress APIs.
 * Passes sanitized configuration with `wp_add_inline_script()`.
@@ -128,6 +132,9 @@ The single option row it created is deleted. It leaves nothing behind.
   optional evidence passport IDs.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Refreshes the badge design and mobile panel. Existing settings are retained.
 
 = 1.0.1 =
 Directory-review update: the badge behavior is unchanged, while its script is now bundled locally.

@@ -3,7 +3,7 @@
  * Plugin Name:       Vurl Evidence Badge
  * Plugin URI:        https://vurl.ai/webmasters
  * Description:       Adds a small badge that lets your readers check the sources on your pages with Vurl. It does not certify your site, rate your publication, or score your accuracy.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            m2Dev LLC
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VURL_BADGE_VERSION', '1.0.1' );
+define( 'VURL_BADGE_VERSION', '1.0.2' );
 define( 'VURL_BADGE_OPTION', 'vurl_evidence_badge_settings' );
 
 /**
