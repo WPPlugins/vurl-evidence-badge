@@ -1,0 +1,8 @@
+.vurl-review{overflow-wrap:anywhere;max-width:960px}
+.vurl-review summary{cursor:pointer;font-weight:600;padding:10px 0}
+.vurl-review summary:focus-visible{outline:2px solid currentColor}
+.vurl-review .vurl-article{margin:12px 0;padding:6px 18px;border:1px solid #c3c4c7;border-left:4px solid #087671;background:white;color:#172b42}
+.vurl-review .vurl-check{border-top:1px solid #ccd5dc;margin-top:14px}
+.vurl-review .button{white-space:normal;margin:4px 0;min-height:40px}
+.vurl-review code{white-space:normal}
+.vurl-review ol li{padding:6px 0;border-bottom:1px solid #ccd5dc}

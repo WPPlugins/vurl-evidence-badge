@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.0.2";
+  var VERSION = "1.0.3";
   var NS = "VurlBadge";
 
   /* ------------------------------------------------------------------ *
@@ -304,7 +304,14 @@
     var cfg = this.cfg;
     var here = "";
     try {
-      here = String(location.href);
+      var current = new URL(location.href);
+      here = current.origin + current.pathname;
+      ["p", "page_id"].some(function (key) {
+        var id = current.searchParams.get(key);
+        if (!id || !/^[1-9][0-9]*$/.test(id)) return false;
+        here += "?" + key + "=" + id;
+        return true;
+      });
     } catch (e) {
       here = "";
     }
@@ -508,6 +515,32 @@
       return all.length ? all[all.length - 1] : null;
     })();
   api.script = self;
+  // Only the settings page enqueues this handle. Never open an admin URL or load records.
+  if (self && self.id === "vurl-prism-demo-js") {
+    var form = document.getElementById("vurl-setup");
+    if (!form) return;
+    var slot = form.querySelector(".vurl-slot");
+    function field(key) { return form.querySelector('[name$="[' + key + ']"]'); }
+    function preview() {
+      var enabled = field("enabled").checked;
+      form.querySelector(".vurl-off").hidden = enabled;
+      slot.hidden = !enabled;
+      if (!enabled) return unmount();
+      slot.dataset.side = field("position").value;
+      slot.style.paddingBottom = slot.dataset.side === "inline" ? "0" :
+        Math.min(80, Math.max(0, Number(field("offset").value) || 0) / 5) + "px";
+      var demo = mount({mount:slot, position:"inline", theme:field("theme").value,
+        compact:field("compact").checked, label:field("label").value, passports:""});
+      demo.toggle.disabled = true;
+      demo.toggle.style.cursor = "default";
+    }
+    form.addEventListener("input", preview);
+    form.addEventListener("change", preview);
+    preview();
+    document.getElementById("vurl-preview").hidden = false;
+    return;
+  }
+
 
   var wordpressConfig = window.VurlEvidenceBadgeConfig || {};
   try { delete window.VurlEvidenceBadgeConfig; } catch (e) { window.VurlEvidenceBadgeConfig = undefined; }

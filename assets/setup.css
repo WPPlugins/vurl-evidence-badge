@@ -1,0 +1,14 @@
+#vurl-setup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:20px;max-width:1080px;align-items:start;margin-top:18px}
+#vurl-setup>div,#vurl-preview{background:white;border:1px solid #ccd7e1;border-radius:16px;padding:20px;min-width:0}
+#vurl-preview{grid-area:1/2;position:sticky;top:48px}
+#vurl-preview h2,#vurl-setup .form-table{margin-top:0}
+#vurl-setup .form-table th{width:124px}
+#vurl-setup :is(input,select){max-width:100%}
+#vurl-setup summary{cursor:pointer;color:#125e76;font-weight:600;padding:15px 0;border-top:1px solid #ddd}
+#vurl-setup .submit{margin-bottom:0;padding-bottom:0}
+.vurl-stage{background:linear-gradient(130deg,#daf6ef,#e1ebff);padding:14px;border-radius:12px;min-height:120px;display:grid;align-items:end}
+.vurl-slot[data-side=bottom-right]{text-align:right}
+.vurl-slot[data-side=bottom-left]{text-align:left}
+.vurl-slot[data-side=inline]{align-self:center;text-align:center}
+.vurl-slot{min-width:0;overflow-wrap:anywhere}
+@media(max-width:960px){#vurl-setup{display:block}#vurl-preview{position:static;margin-bottom:14px}#vurl-setup>div,#vurl-preview{padding:12px}}

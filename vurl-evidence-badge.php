@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Vurl Evidence Badge
  * Plugin URI:        https://vurl.ai/webmasters
- * Description:       Adds a small badge that lets your readers check the sources on your pages with Vurl. It does not certify your site, rate your publication, or score your accuracy.
- * Version:           1.0.2
+ * Description:       Review saved citations in the editor, check published links on demand and offer readers an optional evidence badge.
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            m2Dev LLC
@@ -21,7 +21,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VURL_BADGE_VERSION', '1.0.2' );
+define( 'VURL_BADGE_VERSION', '1.1.0' );
+if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	require_once __DIR__ . '/review.php';
+	require_once __DIR__ . '/online.php';
+}
 define( 'VURL_BADGE_OPTION', 'vurl_evidence_badge_settings' );
 
 /**
@@ -184,6 +188,15 @@ function vurl_badge_clean_passports( $raw ) {
 
 add_action( 'admin_menu', 'vurl_badge_admin_menu' );
 
+add_action( 'admin_enqueue_scripts', 'vurl_badge_preview_assets' );
+function vurl_badge_preview_assets( $hook ) {
+	if ( 'settings_page_vurl-evidence-badge' !== $hook || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	wp_enqueue_style( 'vurl-prism-demo', plugins_url( 'assets/setup.css', __FILE__ ), array(), VURL_BADGE_VERSION );
+	wp_enqueue_script( 'vurl-prism-demo', plugins_url( 'assets/vurl-badge.js', __FILE__ ), array(), VURL_BADGE_VERSION, true );
+}
+
 function vurl_badge_admin_menu() {
 	add_options_page(
 		__( 'Vurl Evidence Badge', 'vurl-evidence-badge' ),
@@ -218,19 +231,19 @@ function vurl_badge_render_admin_page() {
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Vurl Evidence Badge', 'vurl-evidence-badge' ); ?></h1>
 
-		<p style="max-width:70ch">
-			<?php esc_html_e( 'Adds a small badge to your site that opens Vurl\'s evidence tools for the page a reader is on. No account is required and nothing is collected.', 'vurl-evidence-badge' ); ?>
-		</p>
-
-		<div class="notice notice-info inline" style="max-width:70ch">
-			<p>
-				<strong><?php esc_html_e( 'What this badge does not do:', 'vurl-evidence-badge' ); ?></strong><br>
-				<?php esc_html_e( 'Vurl shows what cited sources say. It does not certify this publisher or determine whether every statement is true. The badge never displays "Vurl Verified", a trust mark, or an accuracy score, because Vurl does not produce one.', 'vurl-evidence-badge' ); ?>
-			</p>
-		</div>
-
-		<form action="options.php" method="post">
-			<?php settings_fields( 'vurl_badge' ); ?>
+				<p><?php esc_html_e( 'No account needed. Choose how the badge looks, then save your changes to update your site.', 'vurl-evidence-badge' ); ?></p>
+		<form id="vurl-setup" action="options.php" method="post">
+			<aside hidden id="vurl-preview">
+				<h2><?php esc_html_e( 'Live preview', 'vurl-evidence-badge' ); ?></h2>
+				<div class="vurl-stage">
+					<div class="vurl-slot" inert></div>
+					<p class="vurl-off" hidden><?php esc_html_e( 'Badge hidden. Turn it on to preview it.', 'vurl-evidence-badge' ); ?></p>
+				</div>
+				<p><?php esc_html_e( 'Appearance only. Position is illustrative. No page information is sent.', 'vurl-evidence-badge' ); ?></p>
+				<p><?php esc_html_e( 'Vurl shows what cited sources say. It does not certify this publisher or determine whether every statement is true.', 'vurl-evidence-badge' ); ?></p>
+			</aside>
+			<div class="vurl-options">
+<?php settings_fields( 'vurl_badge' ); ?>
 			<table class="form-table" role="presentation">
 				<tbody>
 				<tr>
@@ -294,7 +307,9 @@ function vurl_badge_render_admin_page() {
 						</label>
 					</td>
 				</tr>
-				<tr>
+				</tbody></table>
+				<details><summary><?php esc_html_e( 'Advanced settings', 'vurl-evidence-badge' ); ?></summary>
+				<table class="form-table" role="presentation"><tbody><tr>
 					<th scope="row">
 						<label for="vurl-badge-offset"><?php esc_html_e( 'Lift above other UI', 'vurl-evidence-badge' ); ?></label>
 					</th>
@@ -322,7 +337,9 @@ function vurl_badge_render_admin_page() {
 				</tr>
 				</tbody>
 			</table>
+			</details>
 			<?php submit_button(); ?>
+			</div>
 		</form>
 
 		<h2><?php esc_html_e( 'Privacy', 'vurl-evidence-badge' ); ?></h2>

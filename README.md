@@ -11,6 +11,8 @@ publisher or determine whether every statement is true."*
 
 | File | Purpose |
 |---|---|
+| `review.php`, `online.php` | Editor, Tools dashboard and opt-in public audits |
+| `assets/review.js`, `assets/review.css`, `assets/setup.css` | Local admin controls and preview styling |
 | `vurl-evidence-badge.php` | Plugin header, settings, sanitiser, admin page, enqueue |
 | `assets/vurl-badge.js` | Human-readable, locally bundled public badge script |
 | `uninstall.php` | Deletes the one option row the plugin creates, multisite included |
@@ -52,12 +54,11 @@ All seven live in a single option, `vurl_evidence_badge_settings`.
   form and in the script tag, `esc_html` for text, `esc_url` for URLs.
 - **No direct file access.** Both PHP files bail unless `ABSPATH` (or
   `WP_UNINSTALL_PLUGIN`) is defined.
-- **No user data.** The plugin reads no user, post or visitor data, and writes
-  nothing but its own option.
+- **Editorial privacy.** Saved articles are read locally under WordPress editing permissions.
+  An explicit online check sends a public permalink to Vurl. No reports are saved by the plugin.
 - **No remotely executed code.** The human-readable badge script is bundled
   locally and enqueued with `wp_enqueue_script()`. Sanitized configuration is
-  passed with `wp_add_inline_script()`. Vurl is contacted only after a reader
-  interacts with the badge.
+  passed with `wp_add_inline_script()`. No background scans.
 
 ## Uninstall
 
