@@ -4,13 +4,17 @@ Tags: citations, sources, fact checking, evidence, transparency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Review external links in the editor, check published citations on demand and give readers an optional Vurl Evidence Badge.
 
 == Description ==
+
+**Before publishing:** Use the optional four-step checklist in the editor to review access, context, attribution and link text. Progress is local to the open page, resets on reload and never blocks publication.
+
+**Across articles:** Choose Review sources in Posts or Pages, or compare up to ten published articles using Bulk actions. See which source domains they share. These counts are local, not verification.
 
 **For editors:** Save and reload a post or page. Open Vurl · Citation review to see external domains and link counts in the saved HTML (WordPress 6.2+). This local list excludes relative links and dynamically rendered content.
 
@@ -47,7 +51,8 @@ will not present it as one.
 
 No plugin analytics or automatic external scans.
 
-* It stores one option row containing your badge settings. Nothing else.
+* Badge settings are stored locally. Administrators may optionally register a public site in Tools → Vurl citations. This is not ownership verification. All tools remain free without registering.
+* With explicit consent, Connect sends only your public hostname, consent, operation and a random installation key to https://vurl.ai/api/v1/wordpress/connect. WordPress stores the hostname, expiry and key. Vurl stores the hostname, key hash and expiry for registration and counting voluntary connections. Registration expires after 90 days without automatic renewal. Expired entries are purged on the next valid request. Disconnect sends the operation and key to remove the registration. This does not start monitoring or email alerts.
 * The editor and dashboard check editing permissions and read saved content locally to count external links.
 * Clicking Check published links sends the public permalink from your server to https://vurl.ai/api/v1/audit. Vurl fetches that page and checks links. The plugin does not send draft text, WordPress credentials or visitor cookies. Do not check member-only content.
 * It sets no cookies and uses no local storage.
@@ -113,9 +118,15 @@ Set placement to **Inline**. The badge renders where the script tag loads.
 
 = What happens when I delete the plugin? =
 
-The single option row it created is deleted. It leaves nothing behind.
+Local options are deleted. Disconnect before uninstalling for immediate removal at Vurl; otherwise the remote registration expires as described above.
 
 == Changelog ==
+
+= 1.2.0 =
+* Added a local pre-publication checklist with progress and reset.
+* In Posts or Pages choose Review sources, or use Bulk actions to compare up to ten published articles and see shared source domains locally (WordPress 6.2+ for counts). Online checks remain manual.
+* Refreshed citation dashboard and badge setup preview.
+* Optional admin-only website registration with explicit consent and disconnect. No background requests or paid features.
 
 = 1.1.0 =
 * Adds saved-source review in the editor and a paginated Tools dashboard with explicit public link checks.
@@ -135,6 +146,9 @@ The single option row it created is deleted. It leaves nothing behind.
   optional evidence passport IDs.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Optional connection under Tools → Vurl citations. Nothing connects automatically. Existing tools remain free.
 
 = 1.1.0 =
 Editor review, public link checks and a live local preview. Existing settings are retained. No automatic audits.

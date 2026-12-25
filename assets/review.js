@@ -1,7 +1,34 @@
 /* global wp, ajaxurl */
 (function () {
   'use strict';
-  const { __ } = wp.i18n;
+  const { __, sprintf } = wp.i18n;
+  function prepareLists() {
+    document.querySelectorAll('.vurl-preflight').forEach(function (group) {
+      const footer = group.querySelector('div');
+      if (!footer.hidden) return;
+      const tasks = Array.from(group.querySelectorAll('input[type=checkbox]'));
+      const meter = footer.querySelector('progress');
+      const reset = footer.querySelector('button');
+      function update() {
+        const n = tasks.filter(task => task.checked).length;
+        meter.max = tasks.length;
+        meter.value = n;
+        footer.querySelector('[role=status]').textContent = sprintf(
+          /* translators: 1: completed tasks, 2: total tasks. */
+          __('%1$d of %2$d reviewed', 'vurl-evidence-badge'), n, tasks.length);
+      }
+      group.addEventListener('change', update);
+      reset.addEventListener('click', function () {
+        tasks.forEach(task => { task.checked = false; });
+        update();
+        tasks[0].focus();
+      });
+      update();
+      footer.hidden = false;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prepareLists);
+  else prepareLists();
   document.addEventListener('click', async function (event) {
     const button = event.target.closest('.vurl-check button[data-vurl-id]');
     if (!button || button.disabled) return;

@@ -3,7 +3,7 @@
  * Plugin Name:       Vurl Evidence Badge
  * Plugin URI:        https://vurl.ai/webmasters
  * Description:       Review saved citations in the editor, check published links on demand and offer readers an optional evidence badge.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            m2Dev LLC
@@ -21,8 +21,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VURL_BADGE_VERSION', '1.1.0' );
+define( 'VURL_BADGE_VERSION', '1.2.0' );
 if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	require_once __DIR__ . '/connect.php';
 	require_once __DIR__ . '/review.php';
 	require_once __DIR__ . '/online.php';
 }
@@ -344,7 +345,7 @@ function vurl_badge_render_admin_page() {
 
 		<h2><?php esc_html_e( 'Privacy', 'vurl-evidence-badge' ); ?></h2>
 		<p style="max-width:70ch">
-			<?php esc_html_e( 'This plugin stores only the settings above. It does not read, store or transmit any WordPress user data. The locally bundled badge script sets no cookies, reads no page content, and makes no network request until a reader interacts with it. When a reader chooses a tool, the address of the page they are on is sent to Vurl as part of that link.', 'vurl-evidence-badge' ); ?>
+			<?php esc_html_e( 'This plugin stores badge settings and, if you opt in under Tools → Vurl citations, the website hostname, expiry and local connection key. It does not read, store or transmit any WordPress user data. The locally bundled badge script sets no cookies, reads no page content, and makes no network request until a reader interacts with it. When a reader chooses a tool, the address of the page they are on is sent to Vurl as part of that link.', 'vurl-evidence-badge' ); ?>
 		</p>
 		<p>
 			<a href="<?php echo esc_url( 'https://vurl.ai/webmasters' ); ?>" target="_blank" rel="noopener noreferrer">

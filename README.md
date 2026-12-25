@@ -15,7 +15,8 @@ publisher or determine whether every statement is true."*
 | `assets/review.js`, `assets/review.css`, `assets/setup.css` | Local admin controls and preview styling |
 | `vurl-evidence-badge.php` | Plugin header, settings, sanitiser, admin page, enqueue |
 | `assets/vurl-badge.js` | Human-readable, locally bundled public badge script |
-| `uninstall.php` | Deletes the one option row the plugin creates, multisite included |
+| `uninstall.php` | Deletes local settings and optional connection, multisite included |
+| `connect.php` | Admin-only consent and registration. Disconnect before uninstall; no automatic renewal. |
 | `readme.txt` | WordPress.org format, for directory review |
 | `README.md` | This file |
 

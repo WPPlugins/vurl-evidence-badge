@@ -59,7 +59,26 @@ function vurl_badge_review_box( $post ) {
 		}
 		echo '</ul></details>';
 	}
-	echo '<p>' . esc_html__( 'Before publishing: compare quotes with the original, check dates and give links descriptive labels.', 'vurl-evidence-badge' ) . '</p>';
+	// Unnamed controls stay out of the post save payload and never gate publishing.
+	?>
+	<fieldset class="vurl-preflight">
+		<legend><?php esc_html_e( 'Before you publish', 'vurl-evidence-badge' ); ?></legend>
+		<p><?php esc_html_e( 'Optional self-review. Checkmarks reset on reload and do not verify claims.', 'vurl-evidence-badge' ); ?></p>
+		<?php foreach ( array(
+			__( 'Open each source and check that readers can reach it.', 'vurl-evidence-badge' ),
+			__( 'Compare quotes and claims with the original context.', 'vurl-evidence-badge' ),
+			__( 'Confirm authors, dates and versions.', 'vurl-evidence-badge' ),
+			__( 'Use descriptive link text and flag access restrictions.', 'vurl-evidence-badge' ),
+		) as $task ) : ?>
+			<label><input type="checkbox" autocomplete="off"><span><?php echo esc_html( $task ); ?></span></label>
+		<?php endforeach; ?>
+		<div hidden>
+			<progress max="4" value="0" aria-label="<?php esc_attr_e( 'Citation checklist progress', 'vurl-evidence-badge' ); ?>"></progress>
+			<span role="status" aria-live="polite"></span>
+			<button type="button" class="button-link"><?php esc_html_e( 'Reset checklist', 'vurl-evidence-badge' ); ?></button>
+		</div>
+	</fieldset>
+	<?php
 	vurl_badge_review_action( $post );
 	echo '</div>';
 }
@@ -91,8 +110,14 @@ add_action( 'admin_menu', function () {
 	add_management_page( __( 'Vurl citation review', 'vurl-evidence-badge' ), __( 'Vurl citations', 'vurl-evidence-badge' ), 'edit_posts', 'vurl-review', 'vurl_badge_dashboard' );
 } );
 
+require_once __DIR__ . '/queue.php';
 function vurl_badge_dashboard() {
 	if ( ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	// Read-only selection; the queue validates IDs and capabilities again.
+	if ( isset( $_GET['vurl_items'] ) ) {
+		vurl_queue_render( wp_unslash( $_GET['vurl_items'] ) );
 		return;
 	}
 	$page = max( 1, absint( get_query_var( 'paged' ) ) );
@@ -106,8 +131,31 @@ function vurl_badge_dashboard() {
 	) );
 	?>
 	<div class="wrap vurl-review">
+	<header class="vurl-mast">
 	<h1><?php esc_html_e( 'Vurl citation review', 'vurl-evidence-badge' ); ?></h1>
 	<p><?php esc_html_e( 'Open an article to review its sources. Online results are temporary. A working link does not establish that a claim is true.', 'vurl-evidence-badge' ); ?></p>
+	</header>
+	<div class="vurl-workbench"><section class="vurl-library"><h2><?php esc_html_e( 'Published articles', 'vurl-evidence-badge' ); ?></h2>
+	<?php
+	$shown = 0;
+	foreach ( $list->posts as $article ) {
+		if ( ! current_user_can( 'edit_post', $article->ID ) ) {
+			continue;
+		}
+		++$shown;
+		echo '<details class="vurl-article"><summary><strong>' . esc_html( $article->post_title ?: __( '(No title)', 'vurl-evidence-badge' ) ) . '</strong><time>' . esc_html( get_the_modified_date( 'Y-m-d', $article ) ) . '</time></summary>';
+		echo '<a href="' . esc_url( get_edit_post_link( $article->ID ) ) . '">' . esc_html__( 'Edit article', 'vurl-evidence-badge' ) . '</a>';
+		vurl_badge_review_box( $article );
+		echo '</details>';
+	}
+	if ( ! $shown ) {
+		esc_html_e( 'No editable published articles on this page.', 'vurl-evidence-badge' );
+	}
+	echo wp_kses_post( paginate_links( array( 'base' => admin_url( 'tools.php?page=vurl-review&paged=%#%' ), 'format' => '', 'current' => $page, 'total' => $list->max_num_pages ) ) );
+	echo '</section><aside>';
+	?>
+	<?php vurl_connection_panel(); ?>
+	<div class="vurl-links">
 	<p><?php esc_html_e( 'More tools on Vurl.ai (opens a new tab without sending your article):', 'vurl-evidence-badge' ); ?></p>
 	<?php
 	foreach ( array(
@@ -118,20 +166,5 @@ function vurl_badge_dashboard() {
 	) as $path => $label ) {
 		echo '<a class="button" target="_blank" rel="noopener noreferrer" href="' . esc_url( 'https://vurl.ai/' . $path ) . '">' . esc_html( $label ) . '</a> ';
 	}
-	$shown = 0;
-	foreach ( $list->posts as $article ) {
-		if ( ! current_user_can( 'edit_post', $article->ID ) ) {
-			continue;
-		}
-		++$shown;
-		echo '<details class="vurl-article"><summary>' . esc_html( $article->post_title ?: __( '(No title)', 'vurl-evidence-badge' ) ) . ' · ' . esc_html( get_the_modified_date( 'Y-m-d', $article ) ) . '</summary>';
-		echo '<a href="' . esc_url( get_edit_post_link( $article->ID ) ) . '">' . esc_html__( 'Edit article', 'vurl-evidence-badge' ) . '</a>';
-		vurl_badge_review_box( $article );
-		echo '</details>';
-	}
-	if ( ! $shown ) {
-		esc_html_e( 'No editable published articles on this page.', 'vurl-evidence-badge' );
-	}
-	echo wp_kses_post( paginate_links( array( 'base' => admin_url( 'tools.php?page=vurl-review&paged=%#%' ), 'format' => '', 'current' => $page, 'total' => $list->max_num_pages ) ) );
-	echo '</div>';
+	echo '</div></aside></div></div>';
 }

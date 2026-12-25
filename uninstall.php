@@ -2,9 +2,7 @@
 /**
  * Uninstall handler.
  *
- * The plugin stores exactly one option and nothing else — no tables, no user
- * meta, no post meta, no transients, no scheduled events. Removing it removes
- * everything the plugin ever wrote.
+ * Remove both local options. Do not contact Vurl during uninstall.
  *
  * @package VurlEvidenceBadge
  */
@@ -25,9 +23,11 @@ if ( is_multisite() ) {
 	foreach ( $vurl_sites as $vurl_site_id ) {
 		switch_to_blog( $vurl_site_id );
 		delete_option( $vurl_badge_option );
+		delete_option( 'vurl_connection' );
 		restore_current_blog();
 	}
 	delete_site_option( $vurl_badge_option );
 } else {
 	delete_option( $vurl_badge_option );
+	delete_option( 'vurl_connection' );
 }
